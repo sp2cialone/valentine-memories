@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #5a0000;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .container {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+            padding: 40px;
+            background: #f4e8d0;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: #d63384;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 0 20px;
+            font-size: 1em;
+            border: 2px outset #d4d0c8;
+            background: #ece9d8;
+            color: #000;
+            cursor: pointer;
+            font-family: 'MS Sans Serif', sans-serif;
+            font-weight: normal;
+            position: relative;
+            min-width: 75px;
+            height: 23px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:active {
+            border: 2px inset #d4d0c8;
+        }
+
+        .btn-yes {
+            background: #ece9d8;
+        }
+
+        .btn-yes:hover {
+            background: #f0f0f0;
+        }
+
+        .btn-no {
+            background: #ece9d8;
+        }
+
+        .btn-no:hover {
+            background: #f0f0f0;
+        }
+
+        .angry-message {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 15px;
+            border: 3px solid #ffc107;
+        }
+
+        .angry-message.show {
+            display: block;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .angry-cat {
+            font-size: 4em;
+            margin-bottom: 10px;
+        }
+
+        .angry-text {
+            font-size: 1.5em;
+            color: #856404;
+            font-weight: bold;
+        }
+
+        .celebration {
+            display: none;
+        }
+
+        .celebration.show {
+            display: block;
+            animation: fadeIn 1s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .congrats {
+            font-size: 3em;
+            color: #d63384;
+            margin-bottom: 20px;
+        }
+
+        .welyee {
+            font-size: 2em;
+            margin: 20px 0;
+        }
+
+        .email-section {
+            display: none;
+            margin-top: 20px;
+            padding: 25px;
+            background: #f4e8d0;
+            background-image: 
+                linear-gradient(90deg, rgba(139, 69, 19, 0.03) 0%, transparent 50%, rgba(139, 69, 19, 0.03) 100%),
+                linear-gradient(0deg, rgba(139, 69, 19, 0.03) 0%, transparent 50%, rgba(139, 69, 19, 0.03) 100%);
+            border: 3px solid #8b4513;
+            border-radius: 0;
+            box-shadow: 
+                0 0 0 2px #d4a574,
+                inset 0 0 20px rgba(0, 0, 0, 0.1),
+                0 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: left;
+            position: relative;
+        }
+
+        .email-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(139, 69, 19, 0.05) 2px,
+                    rgba(139, 69, 19, 0.05) 4px
+                );
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .email-section.show {
+            display: block;
+            animation: slideUp 1s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .email-header {
+            border-bottom: 2px solid #8b4513;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .email-from {
+            font-weight: bold;
+            color: #5a2d0c;
+            margin-bottom: 3px;
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 0.55em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .email-to {
+            color: #5a2d0c;
+            font-size: 0.5em;
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+        }
+
+        .email-subject {
+            font-size: 0.55em;
+            color: #8b4513;
+            margin-top: 8px;
+            font-weight: bold;
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .email-body {
+            line-height: 1.6;
+            color: #3d2817;
+            font-size: 0.5em;
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            position: relative;
+            z-index: 1;
+            text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.2);
+        }
+
+        .email-body p {
+            margin: 0;
+            margin-bottom: 8px;
+        }
+
+        .email-body br {
+            display: none;
+        }
+
+        .firework {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes firework {
+            0% {
+                transform: translate(var(--x), var(--initialY));
+                width: var(--initialSize);
+                opacity: 1;
+            }
+            50% {
+                width: 0.5vmin;
+                opacity: 1;
+            }
+            100% {
+                width: var(--finalSize);
+                opacity: 0;
+                transform: translate(var(--x), var(--y));
+            }
+        }
+
+        .firework::before,
+        .firework::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: var(--initialSize);
+            aspect-ratio: 1;
+            border-radius: 50%;
+        }
+
+        .firework::before {
+            --initialSize: 0.5vmin;
+            width: var(--initialSize);
+            height: var(--initialSize);
+            top: 50%;
+            left: 50%;
+            opacity: 1;
+            transform: translate(-50%, -50%);
+            animation: fireworkPseudo var(--duration) var(--delay) linear infinite;
+        }
+
+        .firework::after {
+            --initialSize: 0.5vmin;
+            width: var(--initialSize);
+            height: var(--initialSize);
+            top: 50%;
+            left: 50%;
+            opacity: 1;
+            transform: translate(-50%, -50%) rotate(90deg);
+            animation: fireworkPseudo var(--duration) var(--delay) linear infinite;
+        }
+
+        @keyframes fireworkPseudo {
+            0% {
+                width: var(--initialSize);
+                opacity: 1;
+            }
+            50% {
+                width: 0.5vmin;
+                opacity: 1;
+            }
+            100% {
+                width: var(--finalSize);
+                opacity: 0;
+                transform: translate(-50%, -50%) rotate(var(--rotation));
+            }
+        }
+
+        .heart {
+            position: fixed;
+            font-size: 20px;
+            color: #d63384;
+            pointer-events: none;
+            z-index: 999;
+            animation: floatUp 3s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) scale(1.5);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContainer">
+        <h1>Can you be my valentine Eya?</h1>
+        
+        <div class="buttons-container" id="buttonsContainer">
+            <button class="btn btn-yes" id="yesBtn">Yes</button>
+            <button class="btn btn-no" id="noBtn">No</button>
+        </div>
+
+        <div class="angry-message" id="angryMessage">
+            <div class="angry-cat">😾</div>
+            <div class="angry-text">Stop doing that!</div>
+        </div>
+
+        <div class="celebration" id="celebration">
+            <div class="congrats">Congratulations!</div>
+            <div class="welyee">Welyee!</div>
+        </div>
+
+        <div class="email-section" id="emailSection">
+            <div class="email-header">
+                <div class="email-from">From: Jihed</div>
+                <div class="email-to">To: Eya</div>
+                <div class="email-subject">Subject: My Love to you</div>
+            </div>
+            <div class="email-body">
+                <p>My Dearest Eya,</p>
+                <br>
+                <p>Before you, my days had no color. Then you walked into my life, and everything became alive. The sky looked bluer, and even the hardest days became easier because I knew you were in my world.</p>
+                <p>Love is the way my heart finds peace when I hear your voice. It's the way time stops when you smile. It's the way I feel complete when you're near me, and I carry you with me even when you're far away.</p>
+                <br>
+                <p>You make me want to be better. When I look at you, I see my home, my safe place, and the person who understands my silence and celebrates my joy.</p>
+                <br>
+                <p>I trust you completely. With you, I am not afraid of anything. Every morning I wake up grateful that you chose me.</p>
+                <br>
+                <p> ba7ebek ana ye mezyena</p>
+                <br>
+                <p>With all my love,</p>
+                <p><strong>Jihed</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let noClickCount = 0;
+        const maxNoClicks = 5;
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const angryMessage = document.getElementById('angryMessage');
+        const celebration = document.getElementById('celebration');
+        const emailSection = document.getElementById('emailSection');
+        const buttonsContainer = document.getElementById('buttonsContainer');
+        const mainContainer = document.getElementById('mainContainer');
+
+        // Handle No button clicks
+        noBtn.addEventListener('click', function() {
+            noClickCount++;
+            
+            if (noClickCount < maxNoClicks) {
+                // Move the button to a random position across the entire screen
+                const buttonWidth = noBtn.offsetWidth;
+                const buttonHeight = noBtn.offsetHeight;
+                const maxX = window.innerWidth - buttonWidth;
+                const maxY = window.innerHeight - buttonHeight;
+                
+                // Generate random position ensuring button stays on screen
+                const randomX = Math.random() * maxX;
+                const randomY = Math.random() * maxY;
+                
+                noBtn.style.position = 'fixed';
+                noBtn.style.left = randomX + 'px';
+                noBtn.style.top = randomY + 'px';
+                noBtn.style.zIndex = '10000';
+                noBtn.style.transform = `scale(${1 - noClickCount * 0.1})`;
+            } else {
+                // Show angry message and change buttons
+                angryMessage.classList.add('show');
+                buttonsContainer.innerHTML = '';
+                buttonsContainer.innerHTML = `
+                    <button class="btn btn-yes" id="yesBtn">Yes</button>
+                    <button class="btn btn-yes" id="yesBtn2">Yes</button>
+                `;
+                
+                // Re-attach event listeners to new buttons
+                document.getElementById('yesBtn').addEventListener('click', handleYesClick);
+                document.getElementById('yesBtn2').addEventListener('click', handleYesClick);
+            }
+        });
+
+        // Handle Yes button click
+        function handleYesClick() {
+            // Hide buttons and show celebration
+            buttonsContainer.style.display = 'none';
+            angryMessage.style.display = 'none';
+            celebration.classList.add('show');
+            
+            // Start fireworks
+            startFireworks();
+            
+            // Show email after a delay and hide question and congratulations
+            setTimeout(() => {
+                document.querySelector('h1').style.display = 'none';
+                celebration.style.display = 'none';
+                mainContainer.style.padding = '20px';
+                emailSection.classList.add('show');
+            }, 2000);
+        }
+
+        yesBtn.addEventListener('click', handleYesClick);
+
+        // Fireworks animation
+        function startFireworks() {
+            const colors = ['#ff1744', '#ff6d00', '#ffd600', '#00e676', '#00b0ff', '#d500f9'];
+            const duration = 2000;
+            const fireworkCount = 50;
+
+            for (let i = 0; i < fireworkCount; i++) {
+                setTimeout(() => {
+                    createFirework(colors[Math.floor(Math.random() * colors.length)]);
+                }, i * 100);
+            }
+        }
+
+        function createFirework(color) {
+            const firework = document.createElement('div');
+            firework.className = 'firework';
+            firework.style.left = Math.random() * 100 + '%';
+            firework.style.top = Math.random() * 100 + '%';
+            firework.style.backgroundColor = color;
+            firework.style.setProperty('--x', (Math.random() - 0.5) * 200 + 'px');
+            firework.style.setProperty('--y', (Math.random() - 0.5) * 200 + 'px');
+            firework.style.setProperty('--initialY', '0px');
+            firework.style.setProperty('--initialSize', '4px');
+            firework.style.setProperty('--finalSize', '20px');
+            firework.style.setProperty('--duration', '1s');
+            firework.style.setProperty('--delay', '0s');
+            firework.style.setProperty('--rotation', Math.random() * 360 + 'deg');
+            
+            document.body.appendChild(firework);
+            
+            setTimeout(() => {
+                firework.remove();
+            }, 1000);
+        }
+
+        // Create floating hearts
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '♥';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.top = '100%';
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 3000);
+        }
+
+        // Start floating hearts when Yes is clicked
+        yesBtn.addEventListener('click', () => {
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    createHeart();
+                }, i * 100);
+            }
+        });
+    </script>
+</body>
+</html>
